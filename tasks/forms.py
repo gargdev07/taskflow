@@ -7,4 +7,8 @@ class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
         fields = ["title", "priority", "due_date"]
-        widgets = {"due_date": forms.DateInput(attrs={"type": "date"})}
+        widgets = {
+            "title": forms.TextInput(attrs={"id": "task-input", "placeholder": "Add a task...", "required": True}),
+            "priority": forms.Select(attrs={"id": "priority-select"}),
+            "due_date": forms.DateInput(attrs={"type": "date"}),
+        }
