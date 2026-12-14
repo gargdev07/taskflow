@@ -22,24 +22,17 @@
   </header>
 
 
-  <form method="post" id="add-form">
+  <form method="post" id="add-form" novalidate>
     {% csrf_token %}
-
-    <input
-      type="text"
-      name="title"
-      id="task-input"
-      placeholder="Add a task..."
-      required
-    >
-
-    <select name="priority" id="priority-select">
-      <option value="low">Low</option>
-      <option value="medium" selected>Medium</option>
-      <option value="high">High</option>
-    </select>
-
-    <input type="date" name="due_date">
+    {{ form.title }}
+    {{ form.priority }}
+    {{ form.due_date }}
+    {% if form.errors %}
+      <div role="alert" class="form-errors">
+        {% for field in form %}{% for error in field.errors %}<p>{{ error }}</p>{% endfor %}{% endfor %}
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+    {% endif %}
 
     <button type="submit" class="btn">Add</button>
   </form>

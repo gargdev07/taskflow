@@ -1,33 +1,36 @@
-from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from .forms import TaskForm
 from .models import Task
+
 
 @login_required
 def task_list(request):
-    if request.method == "POST":
-        title = request.POST.get("title", "").strip()
-        priority = request.POST.get("priority", "medium")
-        due_date = request.POST.get("due_date") or None
-        if title:
-            Task.objects.create(owner=request.user, title=title, priority=priority, due_date=due_date)
+    form = TaskForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        task = form.save(commit=False)
+        task.owner = request.user
+        task.save()
         return redirect("task_list")
 
     tasks = Task.objects.filter(owner=request.user).order_by("-created_at")
-    return render(request, "tasks/task_list.html", {"tasks": tasks})
+    return render(request, "tasks/task_list.html", {"tasks": tasks, "form": form})
+
 
 @login_required
+@require_POST
 def toggle_task(request, task_id):
     task = get_object_or_404(Task, id=task_id, owner=request.user)
     task.done = not task.done
-    task.save()
+    task.save(update_fields=["done"])
     return redirect("task_list")
 
+
 @login_required
+@require_POST
 def delete_task(request, task_id):
     task = get_object_or_404(Task, id=task_id, owner=request.user)
     task.delete()
     return redirect("task_list")
-
-
-# Create your views here.
